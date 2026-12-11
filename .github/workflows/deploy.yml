@@ -5,6 +5,10 @@ on:
     branches:
       - main # Ini akan berjalan otomatis setiap kamu push ke branch main
 
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -27,10 +31,43 @@ jobs:
       - name: Install lftp
         run: sudo apt-get update && sudo apt-get install -y lftp
 
+      - name: Clean orphaned ProFTPD temp files
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<'EOF' || true
+          set ssl:verify-certificate no
+          set ftp:ssl-allow true
+          set ftp:list-options -a
+          set net:timeout 30
+          set net:max-retries 2
+          set cmd:fail-exit no
+          glob -a rm -f /public_html/.in.*
+          glob -a rm -f /public_html/_next/static/chunks/.in.*
+          glob -a rm -f /public_html/_next/static/media/.in.*
+          glob -a rm -f /public_html/_next/static/fixed-build-id/.in.*
+          bye
+          EOF
+
       - name: Deploy to Hostinger via lftp
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          lftp -c "set ssl:verify-certificate no; set ftp:ssl-allow true; set ftp:list-options -a; open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER; mirror -R -v -c --no-perms --delete --parallel=2 ./out/ /public_html/"
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<'EOF'
+          set ssl:verify-certificate no
+          set ftp:ssl-allow true
+          set ftp:list-options -a
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          set xfer:clobber on
+          set cmd:fail-exit yes
+          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/_next/ /public_html/_next/
+          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/fonts/ /public_html/fonts/
+          mirror -R -v --no-perms --delete --exclude-glob _next/ --exclude-glob fonts/ --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .in.* --parallel=1 ./out/ /public_html/
+          bye
+          EOF
