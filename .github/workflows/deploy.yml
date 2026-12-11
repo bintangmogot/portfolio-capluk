@@ -44,10 +44,10 @@ jobs:
           set net:timeout 30
           set net:max-retries 2
           set cmd:fail-exit no
-          glob -a rm -f /public_html/.in.*
-          glob -a rm -f /public_html/_next/static/chunks/.in.*
-          glob -a rm -f /public_html/_next/static/media/.in.*
-          glob -a rm -f /public_html/_next/static/fixed-build-id/.in.*
+          glob -a rm -f /domains/capluk.mataquestudio.com/public_html/.in.*
+          glob -a rm -f /domains/capluk.mataquestudio.com/public_html/_next/static/chunks/.in.*
+          glob -a rm -f /domains/capluk.mataquestudio.com/public_html/_next/static/media/.in.*
+          glob -a rm -f /domains/capluk.mataquestudio.com/public_html/_next/static/fixed-build-id/.in.*
           bye
           EOF
 
@@ -66,8 +66,8 @@ jobs:
           set net:reconnect-interval-base 5
           set xfer:clobber on
           set cmd:fail-exit yes
-          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/_next/ /public_html/_next/
-          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/fonts/ /public_html/fonts/
-          mirror -R -v --no-perms --delete --exclude-glob _next/ --exclude-glob fonts/ --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .in.* --parallel=1 ./out/ /public_html/
+          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/_next/ /domains/capluk.mataquestudio.com/public_html/_next/
+          mirror -R -v --ignore-time --no-perms --delete --exclude-glob .in.* --parallel=1 ./out/fonts/ /domains/capluk.mataquestudio.com/public_html/fonts/
+          mirror -R -v --no-perms --delete --exclude-glob _next/ --exclude-glob fonts/ --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .in.* --parallel=1 ./out/ /domains/capluk.mataquestudio.com/public_html/
           bye
           EOF
