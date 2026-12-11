@@ -32,7 +32,9 @@ export function PremiumToggle({
 
   return (
     <button
+      type="button"
       role="switch"
+      aria-label="Toggle dark mode"
       aria-checked={isChecked}
       onClick={handleToggle}
       onMouseDown={() => setIsPressed(true)}

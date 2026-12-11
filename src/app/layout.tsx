@@ -47,7 +47,7 @@ export default function RootLayout({
   ].join(' ');
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="cinematic" suppressHydrationWarning>
       <head>
         {/* Supporting User Requested CSS link for Asimovian/others */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
